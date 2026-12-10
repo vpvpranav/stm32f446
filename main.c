@@ -100,11 +100,13 @@ void main(void){
     USART_init(USART1,0,'A',9,'A',10);
     systick_timer_init(16000);
 
-    GPIO(0)->MODER |= 0b01;
-    while(1){
-        GPIO(0)->BSRR = 1;
+    GPIO(0)->MODER &= ~(3UL << (5 * 2));
+    GPIO(0)->MODER |=  (1UL << (5 * 2));    // PA5 as output
+
+    while (1) {
+        GPIO(0)->BSRR = BIT(5);             // on
         delayms(1000);
-        GPIO(0)->BSRR = 1<<16;
+        GPIO(0)->BSRR = BIT(5 + 16);        // off
         delayms(1000);
-    }
+    }   
 }    
