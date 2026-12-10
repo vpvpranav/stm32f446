@@ -16,4 +16,4 @@ __attribute__((noreturn,naked)) void _reset(void)
 extern void _estack(void);
 
 __attribute__((section(".vectors"))) void (*const tab[16+91])(void)={
-    [0]=_estack, [1]=_reset, [53]=USART_handler_reciever};
+    [0]=_estack, [1]=_reset, [15]= timer_interrupt, [53]=USART_handler_reciever};
