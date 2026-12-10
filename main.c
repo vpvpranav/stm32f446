@@ -6,6 +6,8 @@
 #define PINNO(pin) (pin & 255)
 #define PINBANK(pin) (pin >> 8)
 
+#define NVIC_ISER1 (*(volatile uint32_t *)0xE000E104)
+
 struct rcc {
   volatile uint32_t CR, PLLCFGR, CFGR, CIR, AHB1RSTR, AHB2RSTR, AHB3RSTR,
       RESERVED0, APB1RSTR, APB2RSTR, RESERVED1[2], AHB1ENR, AHB2ENR, AHB3ENR,
@@ -24,8 +26,7 @@ struct gpio {
 struct systick{
     volatile uint32_t CTRL, LOAD, VAL, CALIB;
 };
-
-#define SYSTICK ((volatile struct systick *)0xE000E010)
+#define SYSTICK ((struct systick *)0xE000E010)
 
 static inline void systick_timer_init(uint32_t load){
     if(load-1 > 0xffffff) return;
@@ -50,6 +51,7 @@ void delayms(int32_t ms){
 struct USART{
     volatile uint32_t SR, DR, BRR, CR1, CR2, CR3, GTPR;
 };
+#define USART1 ((struct USART *)0x40011000)
 
 //initialization of UART
 void USART_init(struct USART *usart,uint32_t brr_value,char tx_bank,int tx_pin,char rx_bank,int rx_pin){
@@ -74,7 +76,10 @@ void USART_init(struct USART *usart,uint32_t brr_value,char tx_bank,int tx_pin,c
     RCC->APB2ENR |= (1<<x);
     usart->CR1 = 0;
     usart->BRR = brr_value;
-    usart->CR1 = (1<<13)|(1<<3)|(1<<2);
+    usart->CR1 = (1<<13)|(1<<5)|(1<<3)|(1<<2);
+
+    //USART interrupt
+    NVIC_ISER1 = (1<<5); //for USART1, general implementation takes time
 }
 
 char USART_read(struct USART *usart){ 
@@ -87,13 +92,19 @@ void USART_write(struct USART *usart, char c){
     usart->DR = (uint8_t) c;
 }
 
+void USART_handler_reciever(void){
+        USART_write(USART1,USART_read(USART1));
+}
 
-#define USART1 ((volatile struct USART *)0x40011000)
 void main(void){
     USART_init(USART1,0,'A',9,'A',10);
-    char c;
+    systick_timer_init(16000);
+
+    GPIO(0)->MODER |= 0b01;
     while(1){
-        c = USART_read(USART1);
-        USART_write(USART1,c);
+        GPIO(0)->BSRR = 1;
+        delayms(1000);
+        GPIO(0)->BSRR = 1<<16;
+        delayms(1000);
     }
 }    

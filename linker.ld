@@ -2,7 +2,7 @@ ENTRY(_reset)
 MEMORY
 {
     flash(rx): ORIGIN = 0x08000000, LENGTH = 2M
-    sram (rwx): ORIGIN = 0x20000000, LENGTH = 196K
+    sram (rwx): ORIGIN = 0x20000000, LENGTH = 128K
 }
 
 _estack     = ORIGIN(sram) + LENGTH(sram); 
