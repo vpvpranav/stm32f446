@@ -92,8 +92,21 @@ void USART_write(struct USART *usart, char c){
     usart->DR = (uint8_t) c;
 }
 
+static volatile char charbuff[256];
+static volatile uint8_t writer,reader;
+
+void write_charbuff(char c,uint8_t posn){
+    charbuff[posn] = c;
+}
+
+char read_charbuff(uint8_t posn){
+    return charbuff[posn];
+}
+
 void USART_handler_reciever(void){
-        USART_write(USART1,USART_read(USART1));
+        if(writer+1 != reader){
+        write_charbuff(USART_read(USART1),writer++);
+        }
 }
 
 void main(void){
@@ -102,11 +115,14 @@ void main(void){
 
     GPIO(0)->MODER &= ~(3UL << (5 * 2));
     GPIO(0)->MODER |=  (1UL << (5 * 2));    // PA5 as output
-
+    
     while (1) {
-        GPIO(0)->BSRR = BIT(5);             // on
-        delayms(1000);
-        GPIO(0)->BSRR = BIT(5 + 16);        // off
-        delayms(1000);
-    }   
+        if(reader != writer){
+            USART_write(USART1,read_charbuff(reader++));
+        }   
+        GPIO(0)->BSRR = BIT(5);
+        delayms(500);
+        GPIO(0)->BSRR = BIT(21);
+        delayms(500);
+    }
 }    
