@@ -82,11 +82,10 @@
 	1. While the Interrupt handler keeps writing the buffer with the received data, the processor reads the data at it's own pace.
 	2. When the write pointer is just before the read pointer, it means that the buffer is full and further writing can only be done after the processor has completed reading it.
 	3. When the read pointer is exactly at the write pointer, it means there are no new data is received and further reading can only be done if any new data is received.
- ![[/home/pranav/Pictures/Screenshots/Pasted image.png]]
+	![Ring Buffer](<docs/Pasted image.png>)
 
 # 5. PLL and Clocks of the STM32F446
-Image of the Clock Tree:
-![[/home/pranav/Pictures/Screenshots/Screenshot From 2026-12-14 01-24-59.png]]
+![Image of the clock tree](<docs/Screenshot From 2026-12-14 01-24-59.png>)
 
 1. Three sources can be used for clocking the MCU
 	1. HSI: Internal Oscillator and often prone to error of +/-1%. frequency = 16MHz.
